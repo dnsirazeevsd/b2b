@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Latin glyphs render in Schibsted Grotesk; Cyrillic falls through to
+     Golos Text (Schibsted has no Cyrillic subset). Per-glyph stack. */
+  --font-sans: "Schibsted Grotesk", "Golos Text", system-ui, -apple-system, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, "SFMono-Regular", monospace;
+  --graphite: #0E0F0E;
+  --surface: #181a18;
+  --hairline: #2c2f2b;
+  --text: #f4f4f0;
+  --muted: #9a9e93;
+  --acid: #e8ff47;
+  --fallback: #ff6b3d;
+}
+
+@layer base {
+  html {
+    background-color: var(--graphite);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--graphite);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tabular numerals everywhere a number is set in mono. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  ::selection {
+    background: var(--acid);
+    color: var(--graphite);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acid);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Section + cell hairlines as first-class primitives. */
+  .rule-top {
+    border-top: 1px solid var(--hairline);
+  }
+  .rule-bottom {
+    border-bottom: 1px solid var(--hairline);
+  }
+  .rule-left {
+    border-left: 1px solid var(--hairline);
+  }
+  .rule-right {
+    border-right: 1px solid var(--hairline);
+  }
+}
+
+@layer utilities {
+  /* 12-column datasheet grid overlay — desktop only, behind content. */
+  .col-rules {
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(8.3333% - 1px),
+      rgba(44, 47, 43, 0.55) calc(8.3333% - 1px),
+      rgba(44, 47, 43, 0.55) 8.3333%
+    );
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Skip-link, visible only on focus. */
+  .skip-link {
+    position: absolute;
+    left: 0;
+    top: -100px;
+    z-index: 100;
+    background: var(--acid);
+    color: var(--graphite);
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: top 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .skip-link:focus {
+    top: 0;
+  }
+}
+
+/* Reduced motion: kill animation, keep everything fully readable & static. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* MDX article typography — editorial, 68ch measure, hairline rules. */
+@layer components {
+  .prose-mdx {
+    color: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  .prose-mdx p {
+    margin: 1.1em 0;
+    max-width: 68ch;
+  }
+  .prose-mdx h2 {
+    font-family: var(--font-sans);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 2.6em 0 0.8em;
+    padding-top: 1.4em;
+    border-top: 1px solid var(--hairline);
+  }
+  .prose-mdx h3 {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 1.9em 0 0.6em;
+  }
+  .prose-mdx ul,
+  .prose-mdx ol {
+    margin: 1.1em 0;
+    padding-left: 1.4em;
+    max-width: 68ch;
+  }
+  .prose-mdx li {
+    margin: 0.45em 0;
+  }
+  .prose-mdx ul {
+    list-style: square;
+  }
+  .prose-mdx ol {
+    list-style: decimal;
+  }
+  .prose-mdx li::marker {
+    color: var(--muted);
+  }
+  .prose-mdx a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--hairline);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .prose-mdx a:hover {
+    text-decoration-color: var(--acid);
+  }
+  .prose-mdx :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 0.12em 0.34em;
+    color: var(--text);
+  }
+  .prose-mdx blockquote {
+    border-left: 2px solid var(--acid);
+    padding-left: 1em;
+    margin: 1.4em 0;
+    color: var(--muted);
+  }
+  .prose-mdx hr {
+    border: none;
+    border-top: 1px solid var(--hairline);
+    margin: 2em 0;
+  }
+  .prose-mdx pre {
+    background: var(--graphite);
+    border: 1px solid var(--hairline);
+    padding: 0.85rem 1rem;
+    margin: 1.4em 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .prose-mdx pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    color: inherit;
+  }
+  .prose-mdx table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.4em 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .prose-mdx th {
+    text-align: left;
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.5em 0.75em 0.5em 0;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.7rem;
+  }
+  .prose-mdx td {
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.5em 0.75em 0.5em 0;
+    color: var(--text);
+    vertical-align: top;
+  }
+}
+
+/* Pressed state for every button (QUALITY BAR: active state). */
+button:not(:disabled):active {
+  opacity: 0.85;
+}
