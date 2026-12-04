@@ -1,0 +1,77 @@
+## Обзор
+
+Halyard отдаёт один OpenAI-совместимый эндпоинт. Приложение зовёт
+`https://gateway.halyard.dev/v1` вместо прямых вызовов провайдеров. Шлюз
+хранит ваши ключи, решает, куда уходит каждый запрос, и возвращает ответ
+провайдера без изменений.
+
+Этот гайд — от API-ключа до первого маршрутизированного запроса за пять
+минут.
+
+## 1. Создайте API-ключ
+
+Ключи привязаны к окружению (`dev`, `staging`, `prod`). Создайте их в
+консоли или через CLI:
+
+```bash
+halyard keys create --env prod --name checkout-service
+```
+
+Ключ показывается один раз. Храните его в секрет-менеджере, а не в исходниках.
+
+## 2. Направьте клиент в шлюз
+
+Замените base URL провайдера на адрес Halyard. Остальной вызов в существующем
+SDK не меняется:
+
+```ts
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.HALYARD_KEY,
+  baseURL: "https://gateway.halyard.dev/v1",
+});
+
+const res = await client.chat.completions.create({
+  model: "auto",
+  messages: [{ role: "user", content: "Summarize this pull request." }],
+});
+```
+
+`model: "auto"` отдаёт выбор модели маршрутизатору — он выберет самую
+дешёвую модель, удовлетворяющую ограничениям. Можно назвать конкретную
+модель или цепочку фолбэков.
+
+## 3. Добавьте блок route (по желанию)
+
+Объект `route` — место, где вы объявляете поведение при сбоях. Это единственная
+часть запроса, специфичная для Halyard:
+
+```ts
+const res = await client.chat.completions.create({
+  model: "auto",
+  messages: [{ role: "user", content: "Summarize this pull request." }],
+  route: {
+    strategy: "fallback",     // cheapest | fastest | fallback
+    on_timeout_ms: 800,       // бюджет одной попытки
+    max_attempts: 2,          // всего попыток к провайдерам
+  },
+});
+```
+
+## 4. Проверьте, что работает
+
+Отправьте запрос и посмотрите на заголовки ответа. Трасса-заголовок
+показывает, какой провайдер реально отвечал:
+
+```
+x-halyard-trace: 8f2a1c…; provider=nimbus-us; strategy=fallback; attempts=2; overhead_ms=3.7
+```
+
+Если `attempts=2` — шлюз уже переключился за вас; ваш код ошибки не видел.
+
+## Дальше
+
+- [Маршрутизация и фолбэки](/docs/routing) — как маршрутизатор выбирает провайдера.
+- [Кэш](/docs/caching) — что кэшируется, на какое время и как отключить.
+- [Бюджеты и лимиты](/docs/budgets) — потолок расходов по ключу, маршруту или организации.
